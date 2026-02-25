@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+            <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -14,14 +14,14 @@ body {
     background: linear-gradient(135deg, #ffe4e9 0%, #ffd1dc 50%, #ff9db3 100%);
     color: #4a2c3f;
     display: flex; flex-direction: column;
-    justify-content: center; align-items: center;
+    justify-content: space-between;
+    align-items: center;
     min-height: 100vh;
     text-align: center;
     overflow: hidden;
     position: relative;
 }
 
-/* قلب‌های شناور */
 .hearts-bg {
     position: fixed;
     inset: 0;
@@ -41,13 +41,25 @@ body {
     100% { transform: translateY(-30vh) rotate(720deg); opacity: 0; }
 }
 
-/* قلب تپنده مرکزی */
+/* لرزش شدیدتر برای پس‌زمینه وقتی .. زده می‌شود */
+.vibrate-bg .heart-particle {
+    animation: floatUp linear infinite, shake 0.7s infinite;
+}
+@keyframes shake {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25%  { transform: translateY(-10px) rotate(6deg); }
+    75%  { transform: translateY(10px) rotate(-6deg); }
+}
+
+/* قلب مرکزی */
 .heart-container {
     position: relative;
     width: 260px;
     height: 260px;
     margin: 30px 0;
     cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
 }
 .heart {
     position: absolute; top: 50%; left: 50%;
@@ -80,29 +92,58 @@ body {
     font-size: 24px;
     cursor: pointer;
     box-shadow: 0 4px 12px rgba(255, 105, 180, 0.4);
+    z-index: 20;
 }
 
 /* پیام‌ها */
-#message {
+#main-message {
     font-size: 26px;
     line-height: 1.55;
     max-width: 88%;
     color: #5c2d45;
     padding: 0 20px;
-    min-height: 160px;
+    margin: 40px 0 80px 0;
+    opacity: 0;
+    transition: opacity 2.2s ease-in-out;
 }
 #extra-message {
     opacity: 0;
-    transition: opacity 2.5s ease;
+    transition: opacity 2.5s ease-in-out;
     font-size: 23px;
     color: #7a3d5a;
-    margin-top: 35px;
+    margin: 0 20px 60px 20px;
+    font-style: italic;
+    min-height: 80px;
+}
+
+/* شعر ثابت */
+#forever-message {
+    opacity: 0;
+    transition: opacity 3s ease-in-out;
+    margin: 0 20px 60px 20px;
+    min-height: 100px;
+}
+#forever-poem {
+    font-size: 28px;
+    color: #c71585;
+    line-height: 1.4;
+    letter-spacing: 1px;
+}
+#forever-credit {
+    font-size: 18px;
+    color: #7a3d5a;
+    margin-top: 12px;
     font-style: italic;
 }
 
 /* صفحه قفل */
 #lockScreen {
     z-index: 10;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
 }
 input {
     padding: 14px 24px;
@@ -125,8 +166,31 @@ button {
     box-shadow: 0 4px 12px rgba(255, 105, 180, 0.35);
 }
 
-/* مودال */
-#modal {
+/* قلب کوچک در لاک اسکرین */
+#lockHeartContainer {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    margin: 40px 0;
+    cursor: pointer;
+}
+.lock-heart {
+    position: absolute; top: 50%; left: 50%;
+    width: 90px; height: 90px;
+    background: #ff6f91;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    animation: beat 1.8s infinite ease-in-out;
+}
+.lock-heart::before,
+.lock-heart::after {
+    content: ''; position: absolute; width: 90px; height: 90px;
+    background: #ff6f91; border-radius: 50%;
+}
+.lock-heart::before { top: -45px; left: 0; }
+.lock-heart::after { left: 45px; top: 0; }
+
+/* مودال‌ها */
+#modal, #lockWarningModal {
     display: none;
     position: fixed;
     inset: 0;
@@ -135,7 +199,7 @@ button {
     align-items: center;
     z-index: 1000;
 }
-#modalContent {
+#modalContent, #lockWarningContent {
     background: #fff0f5;
     padding: 35px 28px;
     border-radius: 24px;
@@ -171,13 +235,16 @@ button {
 
 /* موبایل */
 @media (max-width: 520px) {
-    .heart-container { width: 220px; height: 220px; }
-    .heart, .heart::before, .heart::after { width: 110px; height: 110px; }
-    .heart::before { top: -55px; }
-    .heart::after { left: 55px; }
+    .heart-container, #lockHeartContainer { width: 220px; height: 220px; }
+    .heart, .heart::before, .heart::after,
+    .lock-heart, .lock-heart::before, .lock-heart::after { width: 110px; height: 110px; }
+    .heart::before, .lock-heart::before { top: -55px; }
+    .heart::after, .lock-heart::after { left: 55px; }
     #soundToggle { top: 15px; right: 15px; width: 48px; height: 48px; font-size: 22px; }
-    #message { font-size: 23px; }
-    #extra-message { font-size: 20px; margin-top: 25px; }
+    #main-message { font-size: 23px; margin: 30px 0 60px 0; }
+    #extra-message { font-size: 20px; margin-bottom: 50px; }
+    #forever-poem { font-size: 24px; }
+    #forever-credit { font-size: 16px; }
     input { width: 180px; font-size: 17px; }
     button { padding: 12px 35px; font-size: 17px; }
 }
@@ -189,21 +256,32 @@ button {
 
 <div id="lockScreen">
     <h2>یعنی رمز چی میتونه باشه؟🤔 💗</h2>
+    
+    <div id="lockHeartContainer" onclick="showLockWarning()">
+        <div class="lock-heart"></div>
+    </div>
+    
     <input type="password" id="dateInput" placeholder="YYYYMMDD">
     <button onclick="checkDate()">باز کردن</button>
 </div>
 
-<div id="mainScreen">
+<div id="mainScreen" style="display:none; width:100%; flex-direction:column; justify-content:space-between; flex:1; padding: 20px 0;">
     <button id="soundToggle" onclick="toggleSound()">🔊</button>
     
-    <div class="heart-container" onclick="openModal()">
+    <div class="heart-container" id="heartContainer">
         <div class="heart"></div>
     </div>
     
-    <div id="message"></div>
+    <div id="main-message"></div>
     <div id="extra-message">تو بهترین اتفاق زندگی منی... همیشه پیشم بمون پیشی کوچکلو 💕</div>
+    
+    <div id="forever-message">
+        <div id="forever-poem">چون تو دارم همه دارم دگرم هیچ نباید 💕</div>
+        <div id="forever-credit">سعدی • از ۱۴۰۴/۱۱/۱۸ برای همیشه</div>
+    </div>
 </div>
 
+<!-- مودال اصلی (تایمر) -->
 <div id="modal">
     <div id="modalContent">
         <h3>💗 ساعت مبتلایی 💗</h3>
@@ -220,6 +298,14 @@ button {
     </div>
 </div>
 
+<!-- هشدار صفحه قفل -->
+<div id="lockWarningModal">
+    <div id="lockWarningContent">
+        <h3>شیطون! اول رمز رو بزن 😼💕</h3>
+        <button onclick="closeLockWarning()">باشههه</button>
+    </div>
+</div>
+
 <audio id="bgMusic" loop>
     <source src="https://cdn.pixabay.com/download/audio/2023/08/07/audio_3b8d4f8f8f.mp3?filename=romantic-piano-208065.mp3" type="audio/mpeg">
 </audio>
@@ -228,14 +314,187 @@ button {
 // رمز
 const correctDate = "14041118";
 
-const messageText = "مثل خون در رگ‌های من... ممنون که اومدی و جانی دوباره بهم دادی تا بجنگم با این دنیای بد و نامرد";
+const mainMessageText = "تو مثل خون تو رگ‌هامی... ممنون که جون تازه‌ای بهم دادی 💗";
 let charIndex = 0;
 
+// Web Audio برای بوق مورس
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playMorseBeep(durationMs, frequency = 900) {
+    const oscillator = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+    gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + durationMs/1000);
+    oscillator.start();
+    oscillator.stop(audioCtx.currentTime + durationMs/1000 + 0.05);
+}
+
+// متغیرهای مورس
+let morseInput = '';
+let lastInputTime = 0;
+let vibrationTimer = null;
+let pendingDotTimer = null;
+
+const DOUBLE_CLICK_GAP = 500;
+const DOT_MAX = 350;
+const DASH_MIN = 400;
+const MESSAGE_AFTER_DOTS = 3000;      // ۳ ثانیه
+const VIBRATION_RESET_AFTER = 10000;
+
+const heartContainer = document.getElementById('heartContainer');
+const heartsBg = document.getElementById('heartsBg');
+
+function startVibration() {
+    heartsBg.classList.add('vibrate-bg');
+    clearTimeout(vibrationTimer);
+}
+
+function stopVibration() {
+    heartsBg.classList.remove('vibrate-bg');
+    clearTimeout(vibrationTimer);
+    clearTimeout(pendingDotTimer);
+    pendingDotTimer = null;
+}
+
+function handleInput(isDash = false) {
+    const now = Date.now();
+    if (isDash) {
+        morseInput += '-';
+        playMorseBeep(240);
+    } else {
+        morseInput += '.';
+        playMorseBeep(80);
+    }
+    lastInputTime = now;
+    checkMorsePatterns();
+}
+
+function checkMorsePatterns() {
+    if (morseInput === '..' && !pendingDotTimer) {
+        startVibration();
+        pendingDotTimer = setTimeout(() => {
+            if (morseInput === '..') {
+                showSecretMessage();
+                stopVibration();
+            }
+            pendingDotTimer = null;
+        }, MESSAGE_AFTER_DOTS);
+    }
+
+    if (morseInput === '..---') {
+        setTimeout(() => {
+            window.location.href = 'page2.html';
+        }, 400);
+        stopVibration();
+        morseInput = '';
+        clearTimeout(pendingDotTimer);
+        pendingDotTimer = null;
+    }
+
+    if (morseInput.length > 5 || (Date.now() - lastInputTime > VIBRATION_RESET_AFTER && morseInput !== '..---')) {
+        morseInput = '';
+        stopVibration();
+        clearTimeout(pendingDotTimer);
+        pendingDotTimer = null;
+    }
+}
+
+function showSecretMessage() {
+    const msg = document.createElement('div');
+    msg.textContent = 'پیشی کوچولو من بمون 🐱💗';
+    msg.style.cssText = `
+        position: fixed; inset: 0; margin: auto;
+        width: fit-content; height: fit-content;
+        padding: 30px 50px; border-radius: 30px;
+        background: rgba(255,240,245,0.92);
+        color: #c71585; font-size: 36px;
+        box-shadow: 0 10px 40px rgba(199,21,133,0.5);
+        z-index: 9999; text-align: center;
+        opacity: 0; transform: scale(0.8);
+        transition: all 1.2s ease;
+        font-family: 'Dancing Script', cursive;
+    `;
+    document.body.appendChild(msg);
+
+    setTimeout(() => {
+        msg.style.opacity = '1';
+        msg.style.transform = 'scale(1)';
+    }, 100);
+
+    setTimeout(() => {
+        msg.style.opacity = '0';
+        msg.style.transform = 'scale(0.9)';
+        setTimeout(() => msg.remove(), 1500);
+    }, 5000);
+}
+
+// رویدادهای قلب
+let pressStart = 0;
+
+heartContainer.addEventListener('click', (e) => {
+    const now = Date.now();
+    const gap = now - lastInputTime;
+
+    if (gap < DOUBLE_CLICK_GAP && morseInput.endsWith('.')) {
+        handleInput(false);
+    } else if (morseInput === '') {
+        openModal();
+    }
+
+    lastInputTime = now;
+    e.preventDefault();
+});
+
+heartContainer.addEventListener('mousedown', () => { pressStart = Date.now(); });
+heartContainer.addEventListener('mouseup', () => {
+    const duration = Date.now() - pressStart;
+    if (duration >= DASH_MIN) {
+        handleInput(true);
+    }
+    pressStart = 0;
+});
+
+heartContainer.addEventListener('touchstart', (e) => { 
+    pressStart = Date.now(); 
+    e.preventDefault(); 
+});
+heartContainer.addEventListener('touchend', (e) => {
+    const duration = Date.now() - pressStart;
+    if (duration >= DASH_MIN) {
+        handleInput(true);
+    } else if (duration < DOT_MAX && Date.now() - lastInputTime < DOUBLE_CLICK_GAP && morseInput.endsWith('.')) {
+        handleInput(false);
+    }
+    pressStart = 0;
+    e.preventDefault();
+});
+
+// تایپ متن اول
 function typeWriter() {
-    if (charIndex < messageText.length) {
-        document.getElementById("message").innerHTML += messageText.charAt(charIndex);
+    if (charIndex < mainMessageText.length) {
+        document.getElementById("main-message").innerHTML += mainMessageText.charAt(charIndex);
         charIndex++;
         setTimeout(typeWriter, 65);
+    } else {
+        setTimeout(() => {
+            document.getElementById("main-message").style.opacity = 0;
+
+            setTimeout(() => {
+                const extra = document.getElementById("extra-message");
+                extra.style.opacity = 1;
+
+                setTimeout(() => {
+                    extra.style.opacity = 0;
+                    setTimeout(() => {
+                        document.getElementById("forever-message").style.opacity = 1;
+                    }, 2500);
+                }, 11000);
+            }, 2200);
+        }, 18000);
     }
 }
 
@@ -245,7 +504,9 @@ function checkDate() {
         document.getElementById("lockScreen").style.display = "none";
         document.getElementById("mainScreen").style.display = "flex";
         startTimer();
-        setTimeout(typeWriter, 500);
+        
+        document.getElementById("main-message").style.opacity = 1;
+        setTimeout(typeWriter, 800);
         
         const music = document.getElementById("bgMusic");
         music.volume = 0.28;
@@ -253,6 +514,14 @@ function checkDate() {
     } else {
         alert("فقط تو این تاریخ رو می‌دونی... 💗");
     }
+}
+
+function showLockWarning() {
+    document.getElementById("lockWarningModal").style.display = "flex";
+}
+
+function closeLockWarning() {
+    document.getElementById("lockWarningModal").style.display = "none";
 }
 
 function openModal() {
@@ -276,7 +545,6 @@ function toggleSound() {
     }
 }
 
-// قلب‌های شناور
 function createHeart() {
     const heart = document.createElement("div");
     heart.className = "heart-particle";
@@ -290,12 +558,6 @@ function createHeart() {
 
 setInterval(createHeart, 450);
 
-// پیام دوم بعد از ۴–۶ ثانیه ظاهر شود
-setTimeout(() => {
-    document.getElementById("extra-message").style.opacity = 1;
-}, 4800);
-
-// تایمر
 function startTimer() {
     const start = new Date(2026, 1, 7, 2, 47, 0);
 
@@ -334,4 +596,4 @@ function startTimer() {
 }
 </script>
 </body>
-                                </html>
+        </html>
